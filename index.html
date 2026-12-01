@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy 32nd Birthday, Rahul! 🥂✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Animated Golden Bokeh & Sparkle Backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bokeh b1"></div>
+    <div class="bokeh b2"></div>
+    <div class="bokeh b3"></div>
+    <div class="bokeh b4"></div>
+    <div class="bokeh b5"></div>
+  </div>
+
+  <!-- Stage 1: 3D Birthday Cake -->
+  <main id="stage-cake" class="stage active">
+    <header class="top-header animate-in delay-1">
+      <div class="badge">✨ EST. 1994 • CHAPTER 32 🥂</div>
+      <h1 class="gold-title">Happy Birthday, <span class="gold-shimmer">Rahul!</span> 🎂</h1>
+      <p id="cake-subtitle" class="subtitle">Make a wish &amp; blow into your mic to put out all 32 candles 🕯️✨</p>
+    </header>
+
+    <div id="cake-canvas-container" class="cake-container animate-in delay-2" aria-label="Interactive 3D Birthday Cake">
+      <div class="drag-hint">✨ Drag to spin ↻</div>
+    </div>
+
+    <section class="controls-panel glass animate-in delay-3">
+      <div class="blow-meter-wrap">
+        <div class="blow-meter-label">
+          <span id="mic-status-text">🎙️ Mic: Ready to connect</span>
+          <span id="candles-remaining">🕯️ 32 / 32 candles lit</span>
+        </div>
+        <div class="blow-meter-track">
+          <div id="blow-meter-fill" class="blow-meter-fill"></div>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button id="btn-enable-mic" class="btn btn-primary">
+          <span class="btn-icon">🎙️</span> Enable Mic &amp; Blow
+        </button>
+      </div>
+    </section>
+
+    <div id="celebration-banner" class="celebration-banner hidden">
+      <div class="banner-emojis">🥳🥂✨</div>
+      <h2>Wish Made, Rahul! 🎉</h2>
+      <p>Your golden mystery card is unlocked and waiting...</p>
+      <button id="btn-next-stage" class="btn btn-primary">Open Mystery Card 🎁 →</button>
+    </div>
+  </main>
+
+  <!-- Stage 2: Scratch-Off Mystery Card -->
+  <main id="stage-card" class="stage">
+    <header class="top-header compact">
+      <div class="badge">🎁 GOLDEN MYSTERY CARD ✨</div>
+      <h1 class="gold-title">Scratch to <span class="gold-shimmer">Reveal</span> 🥂</h1>
+      <p class="subtitle">Swipe with your finger or mouse to uncover your birthday surprise ✨</p>
+    </header>
+
+    <div class="card-wrapper">
+      <div class="mystery-card glass">
+        <!-- Revealed Content Underneath -->
+        <div class="card-content">
+          <div class="profile-row">
+            <div class="avatar-ring">
+              <img
+                id="rahul-photo"
+                src="./assets/rahul.jpg"
+                alt="Rahul"
+                onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex';"
+              />
+              <div id="avatar-fallback" class="avatar-fallback">R</div>
+            </div>
+            <div class="profile-meta">
+              <span class="tag-1994">✨ BORN IN 1994 • 32 YEARS OF GREATNESS</span>
+              <h2>Happy 32nd, Rahul! 🥂</h2>
+            </div>
+          </div>
+
+          <!-- Customize your birthday message here -->
+          <div class="message-box">
+            <p>
+              To a true legend born in '94 — wishing you a golden year ahead filled with
+              unforgettable moments, big wins, endless laughs, and great health. 🙌✨
+              Cheers to 32! 🥳🎂
+            </p>
+          </div>
+
+          <!-- Customize your gift reveal here -->
+          <div class="gift-reveal-box">
+            <div class="gift-label">🎁 YOUR BIRTHDAY GIFT ✨</div>
+            <div class="gift-title" id="gift-title">Dinner &amp; Drinks on "RAHUL"! 🍽️🥂</div>
+            <div class="gift-code" id="gift-note">Valid anytime this month — just name the place 🎉</div>
+          </div>
+        </div>
+
+        <!-- Scratchable Gold Foil Canvas -->
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+
+      <div class="card-actions">
+        <span id="scratch-progress-text" class="progress-text">✨ Scratched: 0%</span>
+        <div class="action-buttons">
+          <button id="btn-back-cake" class="btn btn-ghost">🎂 Back to Cake</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./cake.js"></script>
+  <script src="./scratch.js"></script>
+</body>
+</html>
