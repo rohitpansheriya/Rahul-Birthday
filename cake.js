@@ -329,30 +329,51 @@ function spawnSmoke(pos) {
 }
 
 // Improved Full "Happy Birthday to You" Music-Box / Electric-Piano Arrangement
+let musicCtx = null;
+
+function ensureMusicCtx() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!musicCtx) {
+    musicCtx = new AudioCtx();
+  }
+  if (musicCtx.state === 'suspended') {
+    musicCtx.resume();
+  }
+  return musicCtx;
+}
+
 function playBirthdayChime() {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
+    const ctx = ensureMusicCtx();
 
-    // Full 4-phrase melody: [freqHz, durationSec, bassFreqHz (optional)]
+    // Master compressor + boost so mobile speakers play loudly without clipping
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-14, ctx.currentTime);
+    compressor.knee.setValueAtTime(12, ctx.currentTime);
+    compressor.ratio.setValueAtTime(6, ctx.currentTime);
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.95, ctx.currentTime);
+    compressor.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    // Full 4-phrase melody (C5-C6 range so mobile speakers project clearly): [freqHz, durationSec, bassFreqHz]
     const score = [
-      // Phrase 1: Happy Birthday to you (C major)
-      [261.63, 0.24, 130.81], [261.63, 0.18, 0], [293.66, 0.42, 130.81],
-      [261.63, 0.42, 130.81], [349.23, 0.42, 174.61], [329.63, 0.78, 130.81],
-      // Phrase 2: Happy Birthday to you (G7 -> C)
-      [261.63, 0.24, 196.00], [261.63, 0.18, 0], [293.66, 0.42, 196.00],
-      [261.63, 0.42, 196.00], [392.00, 0.42, 196.00], [349.23, 0.78, 174.61],
-      // Phrase 3: Happy Birthday dear Rahul (C -> F)
-      [261.63, 0.24, 130.81], [261.63, 0.18, 0], [523.25, 0.44, 130.81],
-      [440.00, 0.42, 174.61], [349.23, 0.40, 174.61], [329.63, 0.40, 130.81], [293.66, 0.65, 196.00],
-      // Phrase 4: Happy Birthday to you! (F -> C/G -> C)
-      [466.16, 0.24, 174.61], [466.16, 0.18, 0], [440.00, 0.44, 174.61],
-      [349.23, 0.42, 130.81], [392.00, 0.44, 196.00], [349.23, 0.95, 130.81],
+      // Phrase 1: Happy Birthday to you
+      [523.25, 0.24, 261.63], [523.25, 0.18, 0], [587.33, 0.42, 261.63],
+      [523.25, 0.42, 261.63], [698.46, 0.42, 349.23], [659.25, 0.78, 261.63],
+      // Phrase 2: Happy Birthday to you
+      [523.25, 0.24, 392.00], [523.25, 0.18, 0], [587.33, 0.42, 392.00],
+      [523.25, 0.42, 392.00], [783.99, 0.42, 392.00], [698.46, 0.78, 349.23],
+      // Phrase 3: Happy Birthday dear Rahul
+      [523.25, 0.24, 261.63], [523.25, 0.18, 0], [1046.50, 0.44, 261.63],
+      [880.00, 0.42, 349.23], [698.46, 0.40, 349.23], [659.25, 0.40, 261.63], [587.33, 0.65, 392.00],
+      // Phrase 4: Happy Birthday to you!
+      [932.33, 0.24, 349.23], [932.33, 0.18, 0], [880.00, 0.44, 349.23],
+      [698.46, 0.42, 261.63], [783.99, 0.44, 392.00], [698.46, 0.95, 261.63],
     ];
 
-    let time = ctx.currentTime + 0.08;
+    let time = ctx.currentTime + 0.06;
     score.forEach(([freq, dur, bass]) => {
-      // Warm fundamental + soft octave shimmer
       const osc1 = ctx.createOscillator();
       const osc2 = ctx.createOscillator();
       const noteGain = ctx.createGain();
@@ -364,33 +385,32 @@ function playBirthdayChime() {
       osc2.frequency.setValueAtTime(freq * 2, time);
 
       const overtoneGain = ctx.createGain();
-      overtoneGain.gain.setValueAtTime(0.22, time);
+      overtoneGain.gain.setValueAtTime(0.32, time);
 
       noteGain.gain.setValueAtTime(0.001, time);
-      noteGain.gain.linearRampToValueAtTime(0.18, time + 0.025);
+      noteGain.gain.linearRampToValueAtTime(0.55, time + 0.02);
       noteGain.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
       osc1.connect(noteGain);
       osc2.connect(overtoneGain);
       overtoneGain.connect(noteGain);
-      noteGain.connect(ctx.destination);
+      noteGain.connect(compressor);
 
       osc1.start(time);
       osc2.start(time);
       osc1.stop(time + dur + 0.03);
       osc2.stop(time + dur + 0.03);
 
-      // Soft warm bass accompaniment on strong beats
       if (bass > 0) {
         const bassOsc = ctx.createOscillator();
         const bassGain = ctx.createGain();
-        bassOsc.type = 'sine';
+        bassOsc.type = 'triangle';
         bassOsc.frequency.setValueAtTime(bass, time);
         bassGain.gain.setValueAtTime(0.001, time);
-        bassGain.gain.linearRampToValueAtTime(0.09, time + 0.03);
+        bassGain.gain.linearRampToValueAtTime(0.24, time + 0.025);
         bassGain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.95);
         bassOsc.connect(bassGain);
-        bassGain.connect(ctx.destination);
+        bassGain.connect(compressor);
         bassOsc.start(time);
         bassOsc.stop(time + dur + 0.03);
       }
@@ -470,6 +490,8 @@ let ambientBaseline = 0;
 
 async function enableMicrophone() {
   if (micActive) return;
+  // Unlock playback audio context inside the user tap gesture for mobile browsers
+  ensureMusicCtx();
   try {
     micStatusText.textContent = '🎙️ Mic: Requesting permission...';
     const stream = await navigator.mediaDevices.getUserMedia({
