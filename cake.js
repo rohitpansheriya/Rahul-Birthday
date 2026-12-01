@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const container = document.getElementById('cake-canvas-container');
 const btnEnableMic = document.getElementById('btn-enable-mic');
+const blowGuide = document.getElementById('blow-guide');
 const micStatusText = document.getElementById('mic-status-text');
 const candlesRemainingEl = document.getElementById('candles-remaining');
 const blowMeterFill = document.getElementById('blow-meter-fill');
@@ -452,6 +453,7 @@ function extinguishBatch(count = 2) {
 }
 
 function onAllCandlesOut() {
+  blowGuide.classList.add('hidden');
   micStatusText.textContent = '🎉 All 32 candles blown out!';
   blowMeterFill.style.width = '100%';
   playBirthdayChime();
@@ -478,6 +480,9 @@ function relightCandles() {
   });
   updateCandleCountUI();
   celebrationBanner.classList.add('hidden');
+  if (micActive) {
+    blowGuide.classList.remove('hidden');
+  }
 }
 
 // Microphone Blow Detection with Auto-Calibration
@@ -575,8 +580,9 @@ function animate() {
       ambientBaseline = Math.max(ambientBaseline, avg);
       calibratingFrames--;
       if (calibratingFrames === 0) {
-        btnEnableMic.innerHTML = '<span class="btn-icon">🎙️</span> Listening... Blow!';
-        micStatusText.textContent = '🎙️ Mic: Ready — blow into your mic!';
+        blowGuide.classList.remove('hidden');
+        btnEnableMic.innerHTML = '<span class="btn-icon">🌬️</span> Blow Air Into Mic Now!';
+        micStatusText.textContent = '🌬️ Air Power: Blow toward mic!';
       }
     } else {
       const threshold = Math.max(55, ambientBaseline + 28);

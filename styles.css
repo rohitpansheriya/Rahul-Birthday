@@ -240,6 +240,40 @@ body {
   gap: 14px;
 }
 
+.blow-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.06));
+  border: 1px solid rgba(255, 230, 153, 0.45);
+  color: var(--gold-bright);
+  font-size: 0.92rem;
+  text-align: center;
+  animation: pulseGuide 1.8s ease-in-out infinite;
+}
+
+.blow-guide.hidden {
+  display: none;
+}
+
+.blow-guide-emoji {
+  font-size: 1.35rem;
+  animation: blowPuff 1.2s ease-in-out infinite;
+}
+
+@keyframes pulseGuide {
+  0%, 100% { box-shadow: 0 0 12px rgba(212, 175, 55, 0.15); }
+  50% { box-shadow: 0 0 24px rgba(255, 230, 153, 0.38); }
+}
+
+@keyframes blowPuff {
+  0%, 100% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(4px) scale(1.12); }
+}
+
 .blow-meter-wrap {
   display: flex;
   flex-direction: column;

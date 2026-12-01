@@ -26,7 +26,7 @@
     <header class="top-header animate-in delay-1">
       <div class="badge">✨ EST. 1994 • CHAPTER 32 🥂</div>
       <h1 class="gold-title">Happy Birthday, <span class="gold-shimmer">Rahul!</span> 🎂</h1>
-      <p id="cake-subtitle" class="subtitle">Make a wish &amp; blow into your mic to put out all 32 candles 🕯️✨</p>
+      <p id="cake-subtitle" class="subtitle">Tap below, then literally <strong>blow air into your mic</strong> like real candles 🌬️🕯️</p>
     </header>
 
     <div id="cake-canvas-container" class="cake-container animate-in delay-2" aria-label="Interactive 3D Birthday Cake">
@@ -34,9 +34,14 @@
     </div>
 
     <section class="controls-panel glass animate-in delay-3">
+      <div id="blow-guide" class="blow-guide hidden">
+        <span class="blow-guide-emoji">😙💨</span>
+        <span>Put your mouth near the mic &amp; <strong>blow air</strong>!</span>
+      </div>
+
       <div class="blow-meter-wrap">
         <div class="blow-meter-label">
-          <span id="mic-status-text">🎙️ Mic: Ready to connect</span>
+          <span id="mic-status-text">🎙️ Tap below to start</span>
           <span id="candles-remaining">🕯️ 32 / 32 candles lit</span>
         </div>
         <div class="blow-meter-track">
@@ -46,7 +51,7 @@
 
       <div class="button-row">
         <button id="btn-enable-mic" class="btn btn-primary">
-          <span class="btn-icon">🎙️</span> Enable Mic &amp; Blow
+          <span class="btn-icon">🎙️</span> Start &amp; Blow Air Into Mic
         </button>
       </div>
     </section>
