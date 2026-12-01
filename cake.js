@@ -485,13 +485,18 @@ function relightCandles() {
   }
 }
 
-// Microphone Blow Detection with Auto-Calibration
+// Microphone Blow Detection with Auto-Calibration (Time-Domain RMS + Full-Spectrum)
 let audioCtx = null;
 let analyser = null;
-let dataArray = null;
+let freqData = null;
+let timeData = null;
 let micActive = false;
 let calibratingFrames = 0;
-let ambientBaseline = 0;
+let calibrationSkip = 12;
+let calFreqSamples = [];
+let calRmsSamples = [];
+let baselineFreq = 0;
+let baselineRms = 0;
 
 async function enableMicrophone() {
   if (micActive) return;
@@ -508,15 +513,23 @@ async function enableMicrophone() {
     });
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') {
+      await audioCtx.resume();
+    }
     const source = audioCtx.createMediaStreamSource(stream);
     analyser = audioCtx.createAnalyser();
     analyser.fftSize = 256;
-    analyser.smoothingTimeConstant = 0.5;
+    analyser.smoothingTimeConstant = 0.4;
     source.connect(analyser);
-    dataArray = new Uint8Array(analyser.frequencyBinCount);
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+    timeData = new Uint8Array(analyser.fftSize);
 
-    calibratingFrames = 45;
-    ambientBaseline = 0;
+    calibrationSkip = 12; // skip initial tap sound
+    calibratingFrames = 30;
+    calFreqSamples = [];
+    calRmsSamples = [];
+    baselineFreq = 0;
+    baselineRms = 0;
     micActive = true;
 
     btnEnableMic.classList.add('listening');
@@ -565,34 +578,57 @@ function animate() {
     cakeGroup.scale.set(nextScale, nextScale, nextScale);
   }
 
-  // Read mic blow energy
+  // Read mic blow energy (combines time-domain RMS + full-spectrum so all phone mics work)
   let micLevel = 0;
   if (micActive && analyser && !allOut) {
-    analyser.getByteFrequencyData(dataArray);
-    let lowSum = 0;
-    const bins = 24;
-    for (let i = 1; i <= bins; i++) {
-      lowSum += dataArray[i];
-    }
-    const avg = lowSum / bins;
+    analyser.getByteFrequencyData(freqData);
+    analyser.getByteTimeDomainData(timeData);
 
-    if (calibratingFrames > 0) {
-      ambientBaseline = Math.max(ambientBaseline, avg);
+    // Full-spectrum average (handles both low-end wind & high-end hiss on phones with wind filters)
+    let freqSum = 0;
+    const bins = Math.min(64, freqData.length);
+    for (let i = 1; i < bins; i++) {
+      freqSum += freqData[i];
+    }
+    const avgFreq = freqSum / (bins - 1);
+
+    // Time-domain RMS amplitude (0..128 scale)
+    let sqSum = 0;
+    for (let i = 0; i < timeData.length; i++) {
+      const centered = timeData[i] - 128;
+      sqSum += centered * centered;
+    }
+    const rms = Math.sqrt(sqSum / timeData.length);
+
+    if (calibrationSkip > 0) {
+      calibrationSkip--;
+    } else if (calibratingFrames > 0) {
+      calFreqSamples.push(avgFreq);
+      calRmsSamples.push(rms);
       calibratingFrames--;
       if (calibratingFrames === 0) {
+        // Use median of calibration samples so accidental taps don't skew baseline
+        calFreqSamples.sort((a, b) => a - b);
+        calRmsSamples.sort((a, b) => a - b);
+        const mid = Math.floor(calFreqSamples.length / 2);
+        baselineFreq = calFreqSamples[mid];
+        baselineRms = calRmsSamples[mid];
+
         blowGuide.classList.remove('hidden');
         btnEnableMic.innerHTML = '<span class="btn-icon">🌬️</span> Blow Air Into Mic Now!';
         micStatusText.textContent = '🌬️ Air Power: Blow toward mic!';
       }
     } else {
-      const threshold = Math.max(55, ambientBaseline + 28);
-      const delta = avg - threshold;
-      micLevel = Math.max(0, Math.min(1, delta / 65));
+      const freqDelta = Math.max(0, avgFreq - (baselineFreq + 10));
+      const rmsDelta = Math.max(0, rms - (baselineRms + 3.5));
+      const freqLevel = Math.min(1, freqDelta / 32);
+      const rmsLevel = Math.min(1, rmsDelta / 16);
+      micLevel = Math.max(freqLevel, rmsLevel);
     }
   }
 
-  if (micActive && calibratingFrames === 0 && !allOut) {
-    blowStrength = blowStrength * 0.72 + micLevel * 0.28;
+  if (micActive && calibrationSkip === 0 && calibratingFrames === 0 && !allOut) {
+    blowStrength = blowStrength * 0.65 + micLevel * 0.35;
   } else if (!allOut) {
     blowStrength = Math.max(0, blowStrength - dt * 1.8);
   }
@@ -602,7 +638,7 @@ function animate() {
   }
 
   // Extinguish candles when blow strength crosses threshold
-  if (blowStrength > 0.52 && !allOut) {
+  if (blowStrength > 0.35 && !allOut) {
     extinguishCooldown -= dt;
     if (extinguishCooldown <= 0) {
       extinguishBatch(2);
