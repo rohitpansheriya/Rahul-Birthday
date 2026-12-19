@@ -23,20 +23,19 @@
     canvas.height = Math.floor(logicalHeight * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Luxury brushed gold & obsidian foil gradient
+    // Avengers Hero Red, Royal Blue & Stark Dark Navy foil gradient
     const grad = ctx.createLinearGradient(0, 0, logicalWidth, logicalHeight);
-    grad.addColorStop(0, '#2a210f');
-    grad.addColorStop(0.35, '#8c6d1f');
-    grad.addColorStop(0.55, '#d4af37');
-    grad.addColorStop(0.75, '#6e5415');
-    grad.addColorStop(1, '#1c160b');
+    grad.addColorStop(0, '#101b3d');
+    grad.addColorStop(0.35, '#8f131b');
+    grad.addColorStop(0.65, '#1945ad');
+    grad.addColorStop(1, '#091126');
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, logicalWidth, logicalHeight);
 
-    // Diagonal champagne shimmer stripes
+    // Diagonal Arc-Reactor Cyan shimmer stripes
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 241, 184, 0.14)';
+    ctx.strokeStyle = 'rgba(0, 212, 255, 0.14)';
     ctx.lineWidth = 10;
     for (let x = -logicalHeight; x < logicalWidth + logicalHeight; x += 34) {
       ctx.beginPath();
@@ -46,33 +45,33 @@
     }
     ctx.restore();
 
-    // Inner gold frame
-    ctx.strokeStyle = 'rgba(255, 230, 153, 0.55)';
-    ctx.lineWidth = 2;
+    // Inner Comic Gold border
+    ctx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
+    ctx.lineWidth = 2.5;
     ctx.strokeRect(12, 12, logicalWidth - 24, logicalHeight - 24);
 
     // Foil label text (responsive & clamped to inner frame)
     const maxTextWidth = Math.max(140, logicalWidth - 52);
-    const titleSize = Math.min(24, Math.max(16, Math.floor(logicalWidth * 0.052)));
-    const subSize = Math.min(13, Math.max(11, Math.floor(logicalWidth * 0.032)));
+    const titleSize = Math.min(28, Math.max(18, Math.floor(logicalWidth * 0.06)));
+    const subSize = Math.min(14, Math.max(11, Math.floor(logicalWidth * 0.032)));
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     ctx.font = `700 ${subSize}px Outfit, sans-serif`;
-    ctx.fillStyle = '#fff1b8';
-    ctx.fillText('✨ GOLDEN MYSTERY CARD ✨', logicalWidth / 2, logicalHeight / 2 - 30, maxTextWidth);
+    ctx.fillStyle = '#00d4ff';
+    ctx.fillText('⚡ AVENGERS HERO CARD ⚡', logicalWidth / 2, logicalHeight / 2 - 32, maxTextWidth);
 
-    ctx.font = `900 ${titleSize}px Cinzel, serif`;
+    ctx.font = `400 ${titleSize}px Bangers, Outfit, sans-serif`;
     ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
     ctx.shadowBlur = 10;
     ctx.fillText('SCRATCH TO REVEAL', logicalWidth / 2, logicalHeight / 2 + 4, maxTextWidth);
 
     ctx.shadowBlur = 0;
-    ctx.font = `500 ${subSize}px Outfit, sans-serif`;
-    ctx.fillStyle = '#ffe699';
-    ctx.fillText('🎁 Your message & gift await inside 🥂', logicalWidth / 2, logicalHeight / 2 + 38, maxTextWidth);
+    ctx.font = `600 ${subSize}px Outfit, sans-serif`;
+    ctx.fillStyle = '#ffd166';
+    ctx.fillText("🎁 Super Dhairya's gift awaits inside 🦸‍♂️", logicalWidth / 2, logicalHeight / 2 + 38, maxTextWidth);
   }
 
   function getPointerPos(e) {
@@ -113,7 +112,7 @@
     }
 
     const percent = Math.min(100, Math.round((transparent / totalSamples) * 100));
-    progressText.textContent = `✨ Scratched: ${percent}%`;
+    progressText.textContent = `⚡ Scratched: ${percent}%`;
 
     if (percent >= 55) {
       revealCard();
@@ -125,11 +124,11 @@
     isRevealed = true;
     canvas.classList.add('revealed');
     mysteryCard.classList.add('is-revealed');
-    progressText.textContent = '🎉 Revealed! 🥂';
+    progressText.textContent = '🎉 Revealed! 🦸‍♂️';
 
     if (typeof window.confetti === 'function') {
-      const colors = ['#d4af37', '#ffe699', '#fff1b8', '#ffffff'];
-      window.confetti({ particleCount: 85, spread: 75, origin: { y: 0.6 }, colors });
+      const colors = ['#e62429', '#00d4ff', '#ffd166', '#1e56d9', '#ffffff'];
+      window.confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 }, colors });
     }
   }
 
@@ -167,7 +166,7 @@
     moveCounter = 0;
     canvas.classList.remove('revealed');
     mysteryCard.classList.remove('is-revealed');
-    progressText.textContent = '✨ Scratched: 0%';
+    progressText.textContent = '⚡ Scratched: 0%';
     requestAnimationFrame(drawFoilCover);
   };
 })();
