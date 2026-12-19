@@ -40,7 +40,16 @@ body {
   font-family: 'Noto Sans Gujarati', 'Outfit', sans-serif;
 }
 
-/* Ambient Avengers Energy Glows & Bokeh */
+/* Moving 3D Background Canvas & Ambient Glows */
+#bg-3d-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .ambient-bg {
   position: fixed;
   inset: 0;

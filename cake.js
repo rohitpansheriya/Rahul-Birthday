@@ -227,10 +227,12 @@ for (let i = 0; i < 48; i++) {
   cakeGroup.add(s);
 }
 
-// 4. Candles: 8 Hero Ring Candles + 1 Big Lit "9" Number Candle = 9 Candles Total!
+// 4. Candles: 9 Toy Avenger 3D Cutout Candles + Center Big "9" Lit Candle
 const CANDLE_COUNT = 9;
 const candles = [];
 const smokeParticles = [];
+let big9FlameGroup = null;
+const big9WorldTip = new THREE.Vector3(0, 4.05, 0);
 
 function createFlameGroup(scale = 1) {
   const flameGroup = new THREE.Group();
@@ -247,26 +249,22 @@ function createFlameGroup(scale = 1) {
   return flameGroup;
 }
 
-// Big 3D "9" Number Lit Candle in the center
+// Big 3D "9" Number Lit Candle in the center (extinguishes with the final toy candle)
 function addBig9Candle() {
   const nineGroup = new THREE.Group();
   nineGroup.position.set(0, 2.93, 0);
 
-  // Candle peg
   const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 12), silverMat);
   peg.position.y = 0.11;
   nineGroup.add(peg);
 
-  // 3D "9" body in Comic Gold with Hero Red outline accent
   const nineShape = new THREE.Group();
   nineShape.position.y = 0.56;
 
-  // Top loop of "9"
   const topLoop = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.068, 16, 36), goldMat);
   topLoop.position.set(0, 0.16, 0);
   nineShape.add(topLoop);
 
-  // Vertical curved tail of "9"
   const tailCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0.175, 0.16, 0),
     new THREE.Vector3(0.18, -0.06, 0),
@@ -277,19 +275,16 @@ function addBig9Candle() {
   const tailMesh = new THREE.Mesh(tailGeo, goldMat);
   nineShape.add(tailMesh);
 
-  // End cap sphere on tail tip
   const tipCap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), goldMat);
   tipCap.position.set(-0.12, -0.28, 0);
   nineShape.add(tipCap);
 
-  // Red hero stripe ring on top of "9"
   const redAccent = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 10, 32), heroRedMat);
   redAccent.position.set(0, 0.16, 0.055);
   nineShape.add(redAccent);
 
   nineGroup.add(nineShape);
 
-  // Wick & Big Flame on top of the "9"
   const wick = new THREE.Mesh(
     new THREE.CylinderGeometry(0.012, 0.012, 0.09, 8),
     new THREE.MeshBasicMaterial({ color: 0x111111 })
@@ -297,59 +292,240 @@ function addBig9Candle() {
   wick.position.set(0, 0.98, 0);
   nineGroup.add(wick);
 
-  const flameGroup = createFlameGroup(1.45);
-  flameGroup.position.set(0, 1.12, 0);
-  nineGroup.add(flameGroup);
+  big9FlameGroup = createFlameGroup(1.45);
+  big9FlameGroup.position.set(0, 1.12, 0);
+  nineGroup.add(big9FlameGroup);
 
   cakeGroup.add(nineGroup);
-  candles.push({
-    lit: true,
-    flameGroup,
-    worldTip: new THREE.Vector3(0, 4.05, 0),
-    phase: 0.3,
-  });
 }
 
 addBig9Candle();
 
-// 8 Hero Candles in a ring around the big "9" candle
-const candlePalette = [0xe62429, 0x1e56d9, 0xffd166, 0x00d4ff];
-const candleGeo = new THREE.CylinderGeometry(0.052, 0.054, 0.56, 14);
+// Draw crisp toy-style Avenger character cutout textures
+function createAvengerCutoutTexture(hero) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 300;
+  const ctx = c.getContext('2d');
+
+  // Background shield/card plaque with hero color
+  ctx.fillStyle = hero.bg;
+  ctx.beginPath();
+  ctx.roundRect(14, 14, 228, 272, 42);
+  ctx.fill();
+
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = hero.border;
+  ctx.stroke();
+
+  const cx = 128;
+  const cy = 138;
+
+  // Toy Head Base
+  ctx.fillStyle = hero.head;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 72, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#111111';
+  ctx.stroke();
+
+  // Character-specific toy details
+  if (hero.id === 'ironman') {
+    // Gold faceplate
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.roundRect(cx - 46, cy - 34, 92, 86, 22);
+    ctx.fill();
+    ctx.stroke();
+    // Glowing cyan eyes
+    ctx.fillStyle = '#00f0ff';
+    ctx.fillRect(cx - 34, cy - 12, 24, 11);
+    ctx.fillRect(cx + 10, cy - 12, 24, 11);
+    // Mouth slit
+    ctx.fillStyle = '#111';
+    ctx.fillRect(cx - 20, cy + 28, 40, 6);
+  } else if (hero.id === 'cap') {
+    // Lower face skin
+    ctx.fillStyle = '#ffd6b3';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 16, 48, 0, Math.PI);
+    ctx.fill();
+    // White 'A' on forehead
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 42px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A', cx, cy - 22);
+    // Eyes
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 30, cy - 6, 18, 10);
+    ctx.fillRect(cx + 12, cy - 6, 18, 10);
+  } else if (hero.id === 'hulk') {
+    // Messy black hair
+    ctx.fillStyle = '#111111';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 26, 66, Math.PI, 0);
+    ctx.fill();
+    // Angry eyebrows & white eyes
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 34, cy - 10, 22, 12);
+    ctx.fillRect(cx + 12, cy - 10, 22, 12);
+    // Big toothy grin
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 30, cy + 20, 60, 18);
+  } else if (hero.id === 'spidey') {
+    // Web lines
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 3;
+    for (let a = 0; a < 8; a++) {
+      const ang = (a / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang) * 70, cy + Math.sin(ang) * 70);
+      ctx.stroke();
+    }
+    // Big white Spider-Man eyes
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(cx - 26, cy - 6, 20, 13, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx + 26, cy - 6, 20, 13, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (hero.id === 'thor') {
+    // Blonde hair/beard & silver wings
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 16, 48, 0, Math.PI);
+    ctx.fill();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(cx - 86, cy - 34, 24, 34);
+    ctx.fillRect(cx + 62, cy - 34, 24, 34);
+    // Lightning cyan eyes
+    ctx.fillStyle = '#00e5ff';
+    ctx.fillRect(cx - 28, cy - 10, 18, 12);
+    ctx.fillRect(cx + 10, cy - 10, 18, 12);
+  } else if (hero.id === 'panther') {
+    // Cat ears
+    ctx.fillStyle = '#14141f';
+    ctx.beginPath();
+    ctx.moveTo(cx - 56, cy - 42);
+    ctx.lineTo(cx - 64, cy - 88);
+    ctx.lineTo(cx - 24, cy - 64);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx + 56, cy - 42);
+    ctx.lineTo(cx + 64, cy - 88);
+    ctx.lineTo(cx + 24, cy - 64);
+    ctx.fill();
+    // Glowing purple/white eyes & silver tribal lines
+    ctx.fillStyle = '#c77dff';
+    ctx.fillRect(cx - 32, cy - 10, 20, 10);
+    ctx.fillRect(cx + 12, cy - 10, 20, 10);
+  } else if (hero.id === 'strange') {
+    // Dark hair with silver temples
+    ctx.fillStyle = '#1b1b26';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 20, 66, Math.PI, 0);
+    ctx.fill();
+    // Goatee
+    ctx.fillRect(cx - 14, cy + 26, 28, 22);
+    // Eye of Agamotto glow
+    ctx.fillStyle = '#00f59b';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 68, 14, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (hero.id === 'marvel') {
+    // Gold star & glowing eyes
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 64, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff3b0';
+    ctx.fillRect(cx - 30, cy - 10, 20, 10);
+    ctx.fillRect(cx + 10, cy - 10, 20, 10);
+  } else {
+    // Ant-Man silver/red helmet + glowing red lenses
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.roundRect(cx - 42, cy - 26, 84, 70, 18);
+    ctx.fill();
+    ctx.fillStyle = '#ff2a2a';
+    ctx.fillRect(cx - 32, cy - 12, 24, 16);
+    ctx.fillRect(cx + 8, cy - 12, 24, 16);
+  }
+
+  // Hero name banner at bottom of cutout
+  ctx.fillStyle = '#090d1c';
+  ctx.fillRect(28, 226, 200, 42);
+  ctx.fillStyle = '#ffd166';
+  ctx.font = '800 22px Outfit, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(hero.name, cx, 248);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const avengersRoster = [
+  { id: 'ironman', name: 'IRON MAN', bg: '#8f131b', border: '#ffd166', head: '#c91822' },
+  { id: 'cap', name: 'CAPTAIN', bg: '#123b9e', border: '#ffffff', head: '#1e56d9' },
+  { id: 'hulk', name: 'HULK', bg: '#1b4332', border: '#70e000', head: '#38b000' },
+  { id: 'spidey', name: 'SPIDER-MAN', bg: '#9d0208', border: '#00d4ff', head: '#e62429' },
+  { id: 'thor', name: 'THOR', bg: '#1d3557', border: '#00d4ff', head: '#94a3b8' },
+  { id: 'panther', name: 'PANTHER', bg: '#240046', border: '#c77dff', head: '#14141f' },
+  { id: 'strange', name: 'STRANGE', bg: '#3c096c', border: '#00f59b', head: '#ffcdb2' },
+  { id: 'marvel', name: 'MARVEL', bg: '#0b2545', border: '#ffd166', head: '#1e56d9' },
+  { id: 'antman', name: 'ANT-MAN', bg: '#4a0e17', border: '#e2e8f0', head: '#9e1b24' },
+];
+
+const pegGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.18, 10);
+const cutoutGeo = new THREE.BoxGeometry(0.46, 0.54, 0.045);
 const wickGeo = new THREE.CylinderGeometry(0.009, 0.009, 0.075, 6);
 
-for (let i = 0; i < 8; i++) {
-  const angle = (i / 8) * Math.PI * 2;
-  const x = Math.cos(angle) * 1.12;
-  const z = Math.sin(angle) * 1.12;
+for (let i = 0; i < CANDLE_COUNT; i++) {
+  const hero = avengersRoster[i];
+  const angle = (i / CANDLE_COUNT) * Math.PI * 2;
+  const x = Math.cos(angle) * 1.18;
+  const z = Math.sin(angle) * 1.18;
 
   const candleGroup = new THREE.Group();
   candleGroup.position.set(x, 2.93, z);
+  // Face outward from the cake center
+  candleGroup.lookAt(Math.cos(angle) * 4, 2.93, Math.sin(angle) * 4);
 
-  const color = candlePalette[i % candlePalette.length];
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.28,
-    metalness: 0.25,
-  });
-  const body = new THREE.Mesh(candleGeo, bodyMat);
-  body.position.y = 0.28;
-  body.castShadow = true;
-  candleGroup.add(body);
+  const peg = new THREE.Mesh(pegGeo, silverMat);
+  peg.position.y = 0.09;
+  candleGroup.add(peg);
+
+  const tex = createAvengerCutoutTexture(hero);
+  const edgeMat = new THREE.MeshStandardMaterial({ color: hero.border, metalness: 0.5, roughness: 0.3 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+
+  // 6-face BoxGeometry materials: [right, left, top, bottom, front, back]
+  const cutoutMesh = new THREE.Mesh(cutoutGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]);
+  cutoutMesh.position.y = 0.43;
+  cutoutMesh.castShadow = true;
+  candleGroup.add(cutoutMesh);
 
   const wick = new THREE.Mesh(wickGeo, new THREE.MeshBasicMaterial({ color: 0x111111 }));
-  wick.position.y = 0.59;
+  wick.position.y = 0.73;
   candleGroup.add(wick);
 
-  const flameGroup = createFlameGroup(1.05);
-  flameGroup.position.y = 0.7;
+  const flameGroup = createFlameGroup(1.0);
+  flameGroup.position.y = 0.84;
   candleGroup.add(flameGroup);
 
   cakeGroup.add(candleGroup);
   candles.push({
     lit: true,
     flameGroup,
-    worldTip: new THREE.Vector3(x, 3.65, z),
-    phase: (i + 1) * 0.75,
+    worldTip: new THREE.Vector3(x, 3.78, z),
+    phase: (i + 1) * 0.7,
   });
 }
 
@@ -496,6 +672,10 @@ function extinguishNextCandle() {
 }
 
 function onAllCandlesOut() {
+  if (big9FlameGroup) {
+    big9FlameGroup.visible = false;
+    spawnSmoke(big9WorldTip);
+  }
   blowGuide.classList.add('hidden');
   micStatusText.textContent = '🎉 All 9 candles blown out!';
   blowMeterFill.style.width = '100%';
@@ -517,6 +697,15 @@ function relightCandles() {
   allOut = false;
   blowStrength = 0;
   blowMeterFill.style.width = '0%';
+  if (big9FlameGroup) {
+    big9FlameGroup.visible = true;
+  }
+  if (big9FlameGroup && !allOut) {
+    const f = Math.sin(elapsed * 15) * 0.12 + Math.cos(elapsed * 21) * 0.08;
+    big9FlameGroup.scale.set(1 - blowStrength * 0.25, Math.max(0.45, 1 + f - blowStrength * 0.3), 1 - blowStrength * 0.25);
+    big9FlameGroup.rotation.z = blowStrength * 0.75 + f * 0.35;
+  }
+
   candles.forEach((c) => {
     c.lit = true;
     c.flameGroup.visible = true;
@@ -682,6 +871,12 @@ function animate() {
     }
   } else {
     extinguishCooldown = 0;
+  }
+
+  if (big9FlameGroup && !allOut) {
+    const f = Math.sin(elapsed * 15) * 0.12 + Math.cos(elapsed * 21) * 0.08;
+    big9FlameGroup.scale.set(1 - blowStrength * 0.25, Math.max(0.45, 1 + f - blowStrength * 0.3), 1 - blowStrength * 0.25);
+    big9FlameGroup.rotation.z = blowStrength * 0.75 + f * 0.35;
   }
 
   candles.forEach((c) => {

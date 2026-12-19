@@ -11,6 +11,34 @@
   let logicalWidth = 0;
   let logicalHeight = 0;
 
+  // Preload Avengers poster image for the scratch foil
+  const foilImg = new Image();
+  foilImg.src = './assets/avengers-card.jpg';
+  foilImg.onload = () => {
+    if (!isRevealed && logicalWidth > 0 && logicalHeight > 0 && moveCounter === 0) {
+      drawFoilCover();
+    }
+  };
+
+  function drawCoverImage(img, w, h) {
+    const imgRatio = img.width / img.height;
+    const boxRatio = w / h;
+    let drawW, drawH, offsetX, offsetY;
+
+    if (imgRatio > boxRatio) {
+      drawH = h;
+      drawW = h * imgRatio;
+      offsetX = (w - drawW) / 2;
+      offsetY = 0;
+    } else {
+      drawW = w;
+      drawH = w / imgRatio;
+      offsetX = 0;
+      offsetY = (h - drawH) / 2;
+    }
+    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+  }
+
   function drawFoilCover() {
     const rect = canvas.parentElement.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -22,56 +50,59 @@
     canvas.width = Math.floor(logicalWidth * dpr);
     canvas.height = Math.floor(logicalHeight * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    // Avengers Hero Red, Royal Blue & Stark Dark Navy foil gradient
-    const grad = ctx.createLinearGradient(0, 0, logicalWidth, logicalHeight);
-    grad.addColorStop(0, '#101b3d');
-    grad.addColorStop(0.35, '#8f131b');
-    grad.addColorStop(0.65, '#1945ad');
-    grad.addColorStop(1, '#091126');
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, logicalWidth, logicalHeight);
 
-    // Diagonal Arc-Reactor Cyan shimmer stripes
-    ctx.save();
-    ctx.strokeStyle = 'rgba(0, 212, 255, 0.14)';
-    ctx.lineWidth = 10;
-    for (let x = -logicalHeight; x < logicalWidth + logicalHeight; x += 34) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + logicalHeight, logicalHeight);
-      ctx.stroke();
+    if (foilImg.complete && foilImg.naturalWidth > 0) {
+      drawCoverImage(foilImg, logicalWidth, logicalHeight);
+      // Subtle dark overlay so scratch prompt is crisp
+      ctx.fillStyle = 'rgba(6, 10, 26, 0.34)';
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, logicalWidth, logicalHeight);
+      grad.addColorStop(0, '#101b3d');
+      grad.addColorStop(0.5, '#8f131b');
+      grad.addColorStop(1, '#091126');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
     }
-    ctx.restore();
 
     // Inner Comic Gold border
-    ctx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(12, 12, logicalWidth - 24, logicalHeight - 24);
+    ctx.strokeStyle = 'rgba(255, 209, 102, 0.85)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(10, 10, logicalWidth - 20, logicalHeight - 20);
 
-    // Foil label text (responsive & clamped to inner frame)
-    const maxTextWidth = Math.max(140, logicalWidth - 52);
+    // Center dark pill behind prompt text for high readability
+    const pillW = Math.min(logicalWidth - 36, 330);
+    const pillH = 104;
+    const pillX = (logicalWidth - pillW) / 2;
+    const pillY = (logicalHeight - pillH) / 2;
+    ctx.fillStyle = 'rgba(6, 9, 24, 0.82)';
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, 18);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0, 212, 255, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Foil label text (responsive & clamped to pill)
+    const maxTextWidth = Math.max(140, pillW - 24);
     const titleSize = Math.min(28, Math.max(18, Math.floor(logicalWidth * 0.06)));
-    const subSize = Math.min(14, Math.max(11, Math.floor(logicalWidth * 0.032)));
+    const subSize = Math.min(13, Math.max(11, Math.floor(logicalWidth * 0.032)));
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     ctx.font = `700 ${subSize}px Outfit, sans-serif`;
     ctx.fillStyle = '#00d4ff';
-    ctx.fillText('⚡ AVENGERS HERO CARD ⚡', logicalWidth / 2, logicalHeight / 2 - 32, maxTextWidth);
+    ctx.fillText('⚡ AVENGERS HERO CARD ⚡', logicalWidth / 2, logicalHeight / 2 - 28, maxTextWidth);
 
     ctx.font = `400 ${titleSize}px Bangers, Outfit, sans-serif`;
     ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-    ctx.shadowBlur = 10;
-    ctx.fillText('SCRATCH TO REVEAL', logicalWidth / 2, logicalHeight / 2 + 4, maxTextWidth);
+    ctx.fillText('SCRATCH TO REVEAL', logicalWidth / 2, logicalHeight / 2 + 2, maxTextWidth);
 
-    ctx.shadowBlur = 0;
     ctx.font = `600 ${subSize}px Outfit, sans-serif`;
     ctx.fillStyle = '#ffd166';
-    ctx.fillText("🎁 Super Dhairya's gift awaits inside 🦸‍♂️", logicalWidth / 2, logicalHeight / 2 + 38, maxTextWidth);
+    ctx.fillText("🎁 Super Dhairya's gift inside 🦸‍♂️", logicalWidth / 2, logicalHeight / 2 + 30, maxTextWidth);
   }
 
   function getPointerPos(e) {
