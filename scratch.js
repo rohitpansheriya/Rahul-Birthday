@@ -86,23 +86,23 @@
 
     // Foil label text (responsive & clamped to pill)
     const maxTextWidth = Math.max(140, pillW - 24);
-    const titleSize = Math.min(28, Math.max(18, Math.floor(logicalWidth * 0.06)));
+    const titleSize = Math.min(24, Math.max(17, Math.floor(logicalWidth * 0.052)));
     const subSize = Math.min(13, Math.max(11, Math.floor(logicalWidth * 0.032)));
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    ctx.font = `700 ${subSize}px Outfit, sans-serif`;
+    ctx.font = `700 ${subSize}px "Noto Sans Gujarati", Outfit, sans-serif`;
     ctx.fillStyle = '#00d4ff';
-    ctx.fillText('⚡ AVENGERS HERO CARD ⚡', logicalWidth / 2, logicalHeight / 2 - 28, maxTextWidth);
+    ctx.fillText('⚡ એવેન્જર્સ હીરો કાર્ડ ⚡', logicalWidth / 2, logicalHeight / 2 - 28, maxTextWidth);
 
-    ctx.font = `400 ${titleSize}px Bangers, Outfit, sans-serif`;
+    ctx.font = `800 ${titleSize}px "Noto Sans Gujarati", Outfit, sans-serif`;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText('SCRATCH TO REVEAL', logicalWidth / 2, logicalHeight / 2 + 2, maxTextWidth);
+    ctx.fillText('અહીં સ્ક્રેચ કરો', logicalWidth / 2, logicalHeight / 2 + 2, maxTextWidth);
 
-    ctx.font = `600 ${subSize}px Outfit, sans-serif`;
+    ctx.font = `600 ${subSize}px "Noto Sans Gujarati", Outfit, sans-serif`;
     ctx.fillStyle = '#ffd166';
-    ctx.fillText("🎁 Super Dhairya's gift inside 🦸‍♂️", logicalWidth / 2, logicalHeight / 2 + 30, maxTextWidth);
+    ctx.fillText('🎁 સુપર ધૈર્યની ગિફ્ટ અંદર છે 🦸‍♂️', logicalWidth / 2, logicalHeight / 2 + 32, maxTextWidth);
   }
 
   function getPointerPos(e) {
@@ -143,7 +143,7 @@
     }
 
     const percent = Math.min(100, Math.round((transparent / totalSamples) * 100));
-    progressText.textContent = `⚡ Scratched: ${percent}%`;
+    progressText.textContent = `⚡ સ્ક્રેચ: ${percent}%`;
 
     if (percent >= 55) {
       revealCard();
@@ -155,7 +155,7 @@
     isRevealed = true;
     canvas.classList.add('revealed');
     mysteryCard.classList.add('is-revealed');
-    progressText.textContent = '🎉 Revealed! 🦸‍♂️';
+    progressText.textContent = '🎉 સરપ્રાઈઝ ખુલી ગઈ! 🦸‍♂️';
 
     if (typeof window.confetti === 'function') {
       const colors = ['#e62429', '#00d4ff', '#ffd166', '#1e56d9', '#ffffff'];
@@ -197,7 +197,7 @@
     moveCounter = 0;
     canvas.classList.remove('revealed');
     mysteryCard.classList.remove('is-revealed');
-    progressText.textContent = '⚡ Scratched: 0%';
+    progressText.textContent = '⚡ સ્ક્રેચ: 0%';
     requestAnimationFrame(drawFoilCover);
   };
 })();

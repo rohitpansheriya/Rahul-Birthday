@@ -755,7 +755,7 @@ if (btnSoundToggle) {
   btnSoundToggle.addEventListener('click', (e) => {
     e.stopPropagation();
     isMuted = !isMuted;
-    btnSoundToggle.textContent = isMuted ? '🔇 Music Off' : '🔊 Music On';
+    btnSoundToggle.textContent = isMuted ? '🔇 મ્યુઝિક બંધ' : '🔊 મ્યુઝિક ચાલુ';
     ensureMusicCtx();
     if (heroMasterGain && musicCtx) {
       heroMasterGain.gain.setValueAtTime(isMuted ? 0 : 0.55, musicCtx.currentTime);
@@ -853,7 +853,7 @@ let extinguishCooldown = 0;
 
 function updateCandleCountUI() {
   const litCount = candles.filter((c) => c.lit).length;
-  candlesRemainingEl.textContent = `🕯️ ${litCount} / ${CANDLE_COUNT} candles lit`;
+  candlesRemainingEl.textContent = `🕯️ ${litCount} / ${CANDLE_COUNT} મીણબત્તી ચાલુ છે`;
   candleGlowLight.intensity = (litCount / CANDLE_COUNT) * 3.4;
 }
 
@@ -880,7 +880,7 @@ function onAllCandlesOut() {
     spawnSmoke(big9WorldTip);
   }
   blowGuide.classList.add('hidden');
-  micStatusText.textContent = '🎉 All 9 candles blown out!';
+  micStatusText.textContent = '🎉 બધી જ 9 મીણબત્તી ઓલવાઈ ગઈ!';
   blowMeterFill.style.width = '100%';
   playBirthdayChime();
 
@@ -940,7 +940,7 @@ async function enableMicrophone() {
   if (micActive) return;
   ensureMusicCtx();
   try {
-    micStatusText.textContent = '🎙️ Mic: Requesting permission...';
+    micStatusText.textContent = '🎙️ માઈકની પરવાનગી આપો...';
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: false,
@@ -970,10 +970,10 @@ async function enableMicrophone() {
     micActive = true;
 
     btnEnableMic.classList.add('listening');
-    btnEnableMic.innerHTML = '<span class="btn-icon">🎙️</span> Calibrating...';
-    micStatusText.textContent = '🎙️ Mic: Calibrating room noise...';
+    btnEnableMic.innerHTML = '<span class="btn-icon">🎙️</span> તૈયાર થઈ રહ્યું છે...';
+    micStatusText.textContent = '🎙️ આજુબાજુનો અવાજ ચેક થાય છે...';
   } catch {
-    micStatusText.textContent = '⚠️ Please allow microphone access to blow!';
+    micStatusText.textContent = '⚠️ ફૂંક મારવા માટે માઈકની પરવાનગી આપો!';
   }
 }
 
@@ -1047,8 +1047,8 @@ function animate() {
         baselineRms = calRmsSamples[mid];
 
         blowGuide.classList.remove('hidden');
-        btnEnableMic.innerHTML = '<span class="btn-icon">🌬️</span> Blow Air Into Mic Now!';
-        micStatusText.textContent = '🌬️ Air Power: Blow toward mic!';
+        btnEnableMic.innerHTML = '<span class="btn-icon">🌬️</span> હવે માઈકમાં ફૂંક મારો!';
+        micStatusText.textContent = '🌬️ હવાની તાકાત: માઈક તરફ ફૂંક મારો!';
       }
     } else {
       const freqDelta = Math.max(0, avgFreq - (baselineFreq + 10));

@@ -1,18 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="gu">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Happy 9th Birthday, Super Dhairya! 🦸‍♂️⚡</title>
+  <title>સુપર ધૈર્યનો 9મો જન્મદિવસ! 🦸‍♂️⚡</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bangers&family=Noto+Sans+Gujarati:wght@400;600;700;800&family=Outfit:wght@400;600;700;900&display=swap"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700;800&family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-
 <body>
   <!-- Moving 3D Avengers Cosmic Background -->
   <canvas id="bg-3d-canvas" aria-hidden="true"></canvas>
@@ -29,29 +25,27 @@
 
   <!-- Stage 1: 3D Avengers Birthday Cake -->
   <main id="stage-cake" class="stage active">
-    <button id="btn-sound-toggle" class="sound-toggle" aria-label="Toggle music">🔊 Music On</button>
+    <button id="btn-sound-toggle" class="sound-toggle" aria-label="મ્યુઝિક ચાલુ કે બંધ કરો">🔊 મ્યુઝિક ચાલુ</button>
     <header class="top-header animate-in delay-1">
-      <div class="badge">⚡ AVENGERS HQ • EST. 2017 • LEVEL 9 🦸‍♂️</div>
-      <h1 class="hero-title">Happy Birthday, <span class="hero-shimmer">Dhairya!</span> 🎂</h1>
-      <p id="cake-subtitle" class="subtitle">Tap below, then literally <strong>blow air into your mic</strong> like real
-        candles 🌬️🕯️</p>
+      <div class="badge">⚡ એવેન્જર્સ હેડક્વાર્ટર • જન્મ 2017 • લેવલ 9 🦸‍♂️</div>
+      <h1 class="hero-title">જન્મદિવસની શુભેચ્છા, <span class="hero-shimmer">ધૈર્ય!</span> 🎂</h1>
+      <p id="cake-subtitle" class="subtitle">નીચે ટેપ કરો, અને અસલી મીણબત્તીની જેમ <strong>માઈકમાં ફૂંક મારો</strong> 🌬️🕯️</p>
     </header>
 
-    <div id="cake-canvas-container" class="cake-container animate-in delay-2"
-      aria-label="Interactive 3D Avengers Birthday Cake">
-      <div class="drag-hint">⚡ Drag to spin ↻</div>
+    <div id="cake-canvas-container" class="cake-container animate-in delay-2" aria-label="3D એવેન્જર્સ બર્થડે કેક">
+      <div class="drag-hint">⚡ ફેરવવા માટે સ્લાઈડ કરો ↻</div>
     </div>
 
     <section class="controls-panel glass animate-in delay-3">
       <div id="blow-guide" class="blow-guide hidden">
         <span class="blow-guide-emoji">😙💨</span>
-        <span>Put your mouth near the mic &amp; <strong>blow air</strong>!</span>
+        <span>તમારું મોઢું માઈક પાસે રાખીને <strong>જોરથી ફૂંક મારો</strong>!</span>
       </div>
 
       <div class="blow-meter-wrap">
         <div class="blow-meter-label">
-          <span id="mic-status-text">🎙️ Tap below to start</span>
-          <span id="candles-remaining">🕯️ 9 / 9 candles lit</span>
+          <span id="mic-status-text">🎙️ શરૂ કરવા નીચે ટેપ કરો</span>
+          <span id="candles-remaining">🕯️ 9 / 9 મીણબત્તી ચાલુ છે</span>
         </div>
         <div class="blow-meter-track">
           <div id="blow-meter-fill" class="blow-meter-fill"></div>
@@ -60,25 +54,25 @@
 
       <div class="button-row">
         <button id="btn-enable-mic" class="btn btn-primary">
-          <span class="btn-icon">🎙️</span> Start &amp; Blow Air Into Mic
+          <span class="btn-icon">🎙️</span> શરૂ કરો અને માઈકમાં ફૂંક મારો
         </button>
       </div>
     </section>
 
     <div id="celebration-banner" class="celebration-banner hidden">
       <div class="banner-emojis">🦸‍♂️⚡🎉</div>
-      <h2>Super Wish Made, Dhairya! 💥</h2>
-      <p>Your Avengers mystery card is unlocked and waiting...</p>
-      <button id="btn-next-stage" class="btn btn-primary">Open Mystery Card 🎁 →</button>
+      <h2>સુપર વિશ પૂરી થઈ, ધૈર્ય! 💥</h2>
+      <p>તારું એવેન્જર્સ મિસ્ટ્રી કાર્ડ અનલોક થઈ ગયું છે...</p>
+      <button id="btn-next-stage" class="btn btn-primary">મિસ્ટ્રી કાર્ડ ખોલો 🎁 →</button>
     </div>
   </main>
 
   <!-- Stage 2: Scratch-Off Mystery Card -->
   <main id="stage-card" class="stage">
     <header class="top-header compact">
-      <div class="badge">⚡ AVENGERS MISSION CARD 🦸‍♂️</div>
-      <h1 class="hero-title">Scratch to <span class="hero-shimmer">Reveal</span> 🎁</h1>
-      <p class="subtitle">Swipe with your finger or mouse to uncover your birthday surprise ⚡</p>
+      <div class="badge">⚡ એવેન્જર્સ મિશન કાર્ડ 🦸‍♂️</div>
+      <h1 class="hero-title">સ્ક્રેચ કરીને <span class="hero-shimmer">સરપ્રાઈઝ જુઓ</span> 🎁</h1>
+      <p class="subtitle">આંગળી કે માઉસથી ઘસીને તારી બર્થડે ગિફ્ટ જુઓ ⚡</p>
     </header>
 
     <div class="card-wrapper">
@@ -87,20 +81,24 @@
         <div class="card-content">
           <div class="profile-row">
             <div class="avatar-ring">
-              <img id="dhairya-photo" src="./assets/Dhairya.jpeg" alt="Dhairya"
-                onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex';" />
-              <div id="avatar-fallback" class="avatar-fallback">D</div>
+              <img
+                id="dhairya-photo"
+                src="./assets/Dhairya.jpeg"
+                alt="ધૈર્ય"
+                onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex';"
+              />
+              <div id="avatar-fallback" class="avatar-fallback">ધૈ</div>
             </div>
             <div class="profile-meta">
-              <span class="tag-2017">⚡ BORN IN 2017 • SUPERHERO LEVEL 9</span>
-              <h2>Happy 9th, Dhairya! 🦸‍♂️</h2>
+              <span class="tag-2017">⚡ જન્મ 2017 • સુપરહીરો લેવલ 9</span>
+              <h2>9મા જન્મદિવસની શુભેચ્છા, ધૈર્ય! 🦸‍♂️</h2>
             </div>
           </div>
 
           <!-- Gujarati Birthday Message from Uncle Rohit & Aunty Harshida -->
           <div class="message-box gujarati-text">
             <p>
-              હેપ્પી 9th બર્થડે, સુપર ધૈર્ય! 🦸‍♂️⚡ 2017 થી તું અમારા ઘરની રોનક અને સૌથી મોટો સુપરહીરો છે.
+              હેપ્પી 9મા બર્થડે, સુપર ધૈર્ય! 🦸‍♂️⚡ 2017 થી તું અમારા ઘરની રોનક અને સૌથી મોટો સુપરહીરો છે.
               તારું આ નવું વર્ષ ખુશીઓ, મસ્તી, અને સુપર પાવર્સથી ભરેલું રહે એવી જ શુભેચ્છા! 💥🎂
             </p>
             <p class="signature">
@@ -112,8 +110,7 @@
           <div class="gift-reveal-box">
             <div class="gift-label">🎁 તારી બર્થડે સરપ્રાઈઝ ગિફ્ટ ⚡</div>
             <div class="gift-title gujarati-text" id="gift-title">તારી પસંદનું સુપરહીરો ટોય કે ગેમ! 🦸‍♂️🎮</div>
-            <div class="gift-code gujarati-text" id="gift-note">રોહિત કાકા અને હર્ષિદા કાકી તરફથી — ગમે ત્યારે ક્લેમ કરી
-              લેજે! 🎉</div>
+            <div class="gift-code gujarati-text" id="gift-note">રોહિત કાકા અને હર્ષિદા કાકી તરફથી — ગમે ત્યારે ક્લેમ કરી લેજે! 🎉</div>
           </div>
         </div>
 
@@ -122,9 +119,9 @@
       </div>
 
       <div class="card-actions">
-        <span id="scratch-progress-text" class="progress-text">⚡ Scratched: 0%</span>
+        <span id="scratch-progress-text" class="progress-text">⚡ સ્ક્રેચ: 0%</span>
         <div class="action-buttons">
-          <button id="btn-back-cake" class="btn btn-ghost">🎂 Back to Cake</button>
+          <button id="btn-back-cake" class="btn btn-ghost">🎂 કેક પર પાછા જાઓ</button>
         </div>
       </div>
     </div>
@@ -143,5 +140,4 @@
   <script type="module" src="./cake.js"></script>
   <script src="./scratch.js"></script>
 </body>
-
 </html>
