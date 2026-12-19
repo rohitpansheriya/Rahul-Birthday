@@ -622,11 +622,18 @@ birthdayAudio.volume = 1.0;
 
 let isMuted = false;
 
-function startAvengersThemeLoop() {
+function startAvengersThemeLoop(onSuccess) {
   if (allOut || isMuted) return;
-  heroAudio.play().catch(() => {
-    // Autoplay blocked until first user tap/click
-  });
+  const playPromise = heroAudio.play();
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise
+      .then(() => {
+        if (typeof onSuccess === 'function') onSuccess();
+      })
+      .catch(() => {
+        // Autoplay blocked on mobile until a click/touchend gesture
+      });
+  }
 }
 
 function stopAvengersTheme() {
@@ -640,20 +647,33 @@ function playBirthdayChime() {
   birthdayAudio.play().catch(() => {});
 }
 
-// Attempt autoplay on open + unlock on first interaction if browser blocks autoplay
-window.addEventListener('DOMContentLoaded', () => {
-  startAvengersThemeLoop();
-});
+// 2.5-second delayed autoplay after website loads + reliable mobile unlock on click/touchend
+let audioUnlocked = false;
+const unlockEvents = ['click', 'touchend', 'keydown'];
 
-const unlockAudioOnce = () => {
-  if (!allOut && !isMuted && heroAudio.paused) {
-    startAvengersThemeLoop();
+function removeUnlockListeners() {
+  audioUnlocked = true;
+  unlockEvents.forEach((ev) => window.removeEventListener(ev, unlockAudioOnGesture, true));
+}
+
+function unlockAudioOnGesture() {
+  if (audioUnlocked || allOut || isMuted) return;
+  if (!heroAudio.paused) {
+    removeUnlockListeners();
+    return;
   }
-  window.removeEventListener('pointerdown', unlockAudioOnce);
-  window.removeEventListener('keydown', unlockAudioOnce);
-};
-window.addEventListener('pointerdown', unlockAudioOnce);
-window.addEventListener('keydown', unlockAudioOnce);
+  startAvengersThemeLoop(removeUnlockListeners);
+}
+
+unlockEvents.forEach((ev) => window.addEventListener(ev, unlockAudioOnGesture, { capture: true, passive: true }));
+
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    if (!allOut && !isMuted && heroAudio.paused) {
+      startAvengersThemeLoop(removeUnlockListeners);
+    }
+  }, 2500);
+});
 
 if (btnSoundToggle) {
   btnSoundToggle.addEventListener('click', (e) => {
@@ -663,7 +683,7 @@ if (btnSoundToggle) {
     birthdayAudio.muted = isMuted;
     btnSoundToggle.textContent = isMuted ? '🔇 મ્યુઝિક બંધ' : '🔊 મ્યુઝિક ચાલુ';
     if (!isMuted && !allOut && heroAudio.paused) {
-      startAvengersThemeLoop();
+      startAvengersThemeLoop(removeUnlockListeners);
     }
   });
 }
