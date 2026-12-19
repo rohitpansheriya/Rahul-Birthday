@@ -301,190 +301,258 @@ function addBig9Candle() {
 
 addBig9Candle();
 
-// Draw crisp toy-style Avenger character cutout textures
-function createAvengerCutoutTexture(hero) {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 300;
-  const ctx = c.getContext('2d');
+// Build 9 Full-Body 3D Action-Figure Toy Candles (like real cake-topper toys!)
+function createToyFigureCandle(hero) {
+  const fig = new THREE.Group();
 
-  // Background shield/card plaque with hero color
-  ctx.fillStyle = hero.bg;
-  ctx.beginPath();
-  ctx.roundRect(14, 14, 228, 272, 42);
-  ctx.fill();
+  const mat = (color, metal = 0.25, rough = 0.35) =>
+    new THREE.MeshStandardMaterial({ color, metalness: metal, roughness: rough });
 
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = hero.border;
-  ctx.stroke();
+  const skinMat = mat(0xffcfa8, 0.05, 0.55);
+  const suitMat = mat(hero.suit, hero.metal || 0.25, 0.35);
+  const accentMat = mat(hero.accent, hero.metal || 0.35, 0.3);
+  const bootMat = mat(hero.boots || hero.accent, 0.2, 0.4);
+  const headMat = mat(hero.headColor || hero.suit, hero.metal || 0.25, 0.35);
 
-  const cx = 128;
-  const cy = 138;
+  // Scale Hulk slightly bulkier & taller
+  const bulk = hero.id === 'hulk' ? 1.24 : 1.0;
 
-  // Toy Head Base
-  ctx.fillStyle = hero.head;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 72, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = '#111111';
-  ctx.stroke();
+  // 1. Legs & Boots
+  const legGeo = new THREE.CapsuleGeometry(0.042 * bulk, 0.14, 6, 10);
+  const bootGeo = new THREE.CylinderGeometry(0.044 * bulk, 0.05 * bulk, 0.1, 10);
 
-  // Character-specific toy details
+  [-0.055 * bulk, 0.055 * bulk].forEach((lx) => {
+    const leg = new THREE.Mesh(legGeo, hero.id === 'hulk' ? accentMat : suitMat);
+    leg.position.set(lx, 0.16, 0);
+    leg.castShadow = true;
+    fig.add(leg);
+
+    const boot = new THREE.Mesh(bootGeo, hero.id === 'hulk' ? suitMat : bootMat);
+    boot.position.set(lx, 0.05, 0.01);
+    boot.castShadow = true;
+    fig.add(boot);
+  });
+
+  // 2. Muscular Torso
+  const torso = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.115 * bulk, 0.082 * bulk, 0.24, 14),
+    suitMat
+  );
+  torso.position.y = 0.37;
+  torso.scale.set(1, 1, 0.68);
+  torso.castShadow = true;
+  fig.add(torso);
+
+  // Chest / Costume Signature Details
   if (hero.id === 'ironman') {
-    // Gold faceplate
-    ctx.fillStyle = '#ffd166';
-    ctx.beginPath();
-    ctx.roundRect(cx - 46, cy - 34, 92, 86, 22);
-    ctx.fill();
-    ctx.stroke();
-    // Glowing cyan eyes
-    ctx.fillStyle = '#00f0ff';
-    ctx.fillRect(cx - 34, cy - 12, 24, 11);
-    ctx.fillRect(cx + 10, cy - 12, 24, 11);
-    // Mouth slit
-    ctx.fillStyle = '#111';
-    ctx.fillRect(cx - 20, cy + 28, 40, 6);
+    // Glowing Arc Reactor on chest
+    const arc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.026, 0.026, 0.02, 14),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+    );
+    arc.rotation.x = Math.PI / 2;
+    arc.position.set(0, 0.4, 0.075);
+    fig.add(arc);
   } else if (hero.id === 'cap') {
-    // Lower face skin
-    ctx.fillStyle = '#ffd6b3';
-    ctx.beginPath();
-    ctx.arc(cx, cy + 16, 48, 0, Math.PI);
-    ctx.fill();
-    // White 'A' on forehead
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 42px Outfit, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('A', cx, cy - 22);
-    // Eyes
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx - 30, cy - 6, 18, 10);
-    ctx.fillRect(cx + 12, cy - 6, 18, 10);
-  } else if (hero.id === 'hulk') {
-    // Messy black hair
-    ctx.fillStyle = '#111111';
-    ctx.beginPath();
-    ctx.arc(cx, cy - 26, 66, Math.PI, 0);
-    ctx.fill();
-    // Angry eyebrows & white eyes
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx - 34, cy - 10, 22, 12);
-    ctx.fillRect(cx + 12, cy - 10, 22, 12);
-    // Big toothy grin
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx - 30, cy + 20, 60, 18);
-  } else if (hero.id === 'spidey') {
-    // Web lines
-    ctx.strokeStyle = '#111111';
-    ctx.lineWidth = 3;
-    for (let a = 0; a < 8; a++) {
-      const ang = (a / 8) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(ang) * 70, cy + Math.sin(ang) * 70);
-      ctx.stroke();
-    }
-    // Big white Spider-Man eyes
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(cx - 26, cy - 6, 20, 13, -0.35, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(cx + 26, cy - 6, 20, 13, 0.35, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    // White chest star
+    const star = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.032, 0),
+      mat(0xffffff, 0.1, 0.3)
+    );
+    star.scale.set(1, 1, 0.3);
+    star.position.set(0, 0.4, 0.075);
+    fig.add(star);
   } else if (hero.id === 'thor') {
-    // Blonde hair/beard & silver wings
-    ctx.fillStyle = '#ffd166';
-    ctx.beginPath();
-    ctx.arc(cx, cy + 16, 48, 0, Math.PI);
-    ctx.fill();
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(cx - 86, cy - 34, 24, 34);
-    ctx.fillRect(cx + 62, cy - 34, 24, 34);
-    // Lightning cyan eyes
-    ctx.fillStyle = '#00e5ff';
-    ctx.fillRect(cx - 28, cy - 10, 18, 12);
-    ctx.fillRect(cx + 10, cy - 10, 18, 12);
+    // 6 silver armor discs + flowing red cape
+    const discGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.015, 10);
+    const silverDiscMat = mat(0xd9e4f5, 0.85, 0.2);
+    [[-0.04, 0.43], [0.04, 0.43], [-0.04, 0.37], [0.04, 0.37], [-0.035, 0.31], [0.035, 0.31]].forEach(([dx, dy]) => {
+      const d = new THREE.Mesh(discGeo, silverDiscMat);
+      d.rotation.x = Math.PI / 2;
+      d.position.set(dx, dy, 0.072);
+      fig.add(d);
+    });
+    const cape = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.38, 0.02),
+      mat(0xb8141a, 0.1, 0.55)
+    );
+    cape.position.set(0, 0.27, -0.078);
+    cape.rotation.x = 0.14;
+    fig.add(cape);
   } else if (hero.id === 'panther') {
-    // Cat ears
-    ctx.fillStyle = '#14141f';
-    ctx.beginPath();
-    ctx.moveTo(cx - 56, cy - 42);
-    ctx.lineTo(cx - 64, cy - 88);
-    ctx.lineTo(cx - 24, cy - 64);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(cx + 56, cy - 42);
-    ctx.lineTo(cx + 64, cy - 88);
-    ctx.lineTo(cx + 24, cy - 64);
-    ctx.fill();
-    // Glowing purple/white eyes & silver tribal lines
-    ctx.fillStyle = '#c77dff';
-    ctx.fillRect(cx - 32, cy - 10, 20, 10);
-    ctx.fillRect(cx + 12, cy - 10, 20, 10);
+    // Silver Vibranium necklace
+    const neck = new THREE.Mesh(
+      new THREE.TorusGeometry(0.065, 0.012, 8, 20),
+      mat(0xd9e4f5, 0.9, 0.2)
+    );
+    neck.rotation.x = Math.PI / 2.3;
+    neck.position.set(0, 0.46, 0.02);
+    fig.add(neck);
   } else if (hero.id === 'strange') {
-    // Dark hair with silver temples
-    ctx.fillStyle = '#1b1b26';
-    ctx.beginPath();
-    ctx.arc(cx, cy - 20, 66, Math.PI, 0);
-    ctx.fill();
-    // Goatee
-    ctx.fillRect(cx - 14, cy + 26, 28, 22);
-    // Eye of Agamotto glow
-    ctx.fillStyle = '#00f59b';
-    ctx.beginPath();
-    ctx.arc(cx, cy + 68, 14, 0, Math.PI * 2);
-    ctx.fill();
+    // Red Cloak of Levitation + green Eye of Agamotto
+    const cape = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.38, 0.02),
+      mat(0xc91822, 0.1, 0.5)
+    );
+    cape.position.set(0, 0.27, -0.078);
+    cape.rotation.x = 0.12;
+    fig.add(cape);
+    const eye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.022, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0x00f59b })
+    );
+    eye.position.set(0, 0.4, 0.075);
+    fig.add(eye);
   } else if (hero.id === 'marvel') {
-    // Gold star & glowing eyes
-    ctx.fillStyle = '#ffd166';
-    ctx.beginPath();
-    ctx.arc(cx, cy + 64, 16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fff3b0';
-    ctx.fillRect(cx - 30, cy - 10, 20, 10);
-    ctx.fillRect(cx + 10, cy - 10, 20, 10);
-  } else {
-    // Ant-Man silver/red helmet + glowing red lenses
-    ctx.fillStyle = '#cbd5e1';
-    ctx.beginPath();
-    ctx.roundRect(cx - 42, cy - 26, 84, 70, 18);
-    ctx.fill();
-    ctx.fillStyle = '#ff2a2a';
-    ctx.fillRect(cx - 32, cy - 12, 24, 16);
-    ctx.fillRect(cx + 8, cy - 12, 24, 16);
+    const star = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.032, 0),
+      mat(0xffd166, 0.6, 0.25)
+    );
+    star.scale.set(1, 1, 0.3);
+    star.position.set(0, 0.4, 0.075);
+    fig.add(star);
   }
 
-  // Hero name banner at bottom of cutout
-  ctx.fillStyle = '#090d1c';
-  ctx.fillRect(28, 226, 200, 42);
-  ctx.fillStyle = '#ffd166';
-  ctx.font = '800 22px Outfit, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(hero.name, cx, 248);
+  // 3. Arms & Iconic Props
+  const armGeo = new THREE.CapsuleGeometry(0.034 * bulk, 0.15, 6, 10);
+  const leftArm = new THREE.Mesh(armGeo, hero.id === 'thor' ? mat(0xcbd5e1, 0.5, 0.35) : suitMat);
+  leftArm.position.set(-0.145 * bulk, 0.36, 0);
+  leftArm.rotation.z = 0.18;
+  fig.add(leftArm);
 
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  const rightArm = new THREE.Mesh(armGeo, hero.id === 'thor' ? mat(0xcbd5e1, 0.5, 0.35) : suitMat);
+  rightArm.position.set(0.145 * bulk, 0.36, 0);
+  rightArm.rotation.z = -0.18;
+  if (hero.id === 'ironman') {
+    // Repulsor raised arm pose
+    rightArm.rotation.x = -0.9;
+    rightArm.position.set(0.135, 0.41, 0.07);
+    const palmGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.024, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+    );
+    palmGlow.position.set(0.135, 0.43, 0.16);
+    fig.add(palmGlow);
+  }
+  fig.add(rightArm);
+
+  // Thor's Mjolnir Hammer in right hand
+  if (hero.id === 'thor') {
+    const handle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.01, 0.01, 0.1, 8),
+      mat(0x5c3a21, 0.1, 0.6)
+    );
+    handle.position.set(0.17, 0.25, 0.06);
+    handle.rotation.x = Math.PI / 2.5;
+    fig.add(handle);
+
+    const hammerHead = new THREE.Mesh(
+      new THREE.BoxGeometry(0.09, 0.065, 0.065),
+      mat(0xcbd5e1, 0.85, 0.25)
+    );
+    hammerHead.position.set(0.17, 0.23, 0.11);
+    fig.add(hammerHead);
+  }
+
+  // Captain America's Round Shield on left arm
+  if (hero.id === 'cap') {
+    const shieldGroup = new THREE.Group();
+    shieldGroup.position.set(-0.175, 0.34, 0.04);
+    shieldGroup.rotation.y = -Math.PI / 2.4;
+
+    const rRing = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.022, 24), mat(0xc91822, 0.35, 0.3));
+    rRing.rotation.x = Math.PI / 2;
+    const wRing = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.026, 24), mat(0xffffff, 0.2, 0.3));
+    wRing.rotation.x = Math.PI / 2;
+    const bCenter = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.03, 24), mat(0x123b9e, 0.3, 0.3));
+    bCenter.rotation.x = Math.PI / 2;
+
+    shieldGroup.add(rRing, wRing, bCenter);
+    fig.add(shieldGroup);
+  }
+
+  // 4. Head / Helmet / Mask
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.088 * bulk, 16, 16), headMat);
+  head.position.y = 0.56;
+  head.castShadow = true;
+  fig.add(head);
+
+  if (hero.id === 'ironman') {
+    const faceplate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.11, 0.11, 0.05),
+      accentMat
+    );
+    faceplate.position.set(0, 0.555, 0.058);
+    fig.add(faceplate);
+    const eyes = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 0.018, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+    );
+    eyes.position.set(0, 0.57, 0.082);
+    fig.add(eyes);
+  } else if (hero.id === 'thor') {
+    // Silver winged helmet + face
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 12), skinMat);
+    face.position.set(0, 0.545, 0.025);
+    fig.add(face);
+    [-0.085, 0.085].forEach((wx) => {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 0.02), mat(0xe2e8f0, 0.8, 0.2));
+      wing.position.set(wx, 0.61, 0);
+      wing.rotation.z = wx < 0 ? 0.35 : -0.35;
+      fig.add(wing);
+    });
+  } else if (hero.id === 'cap') {
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), skinMat);
+    face.position.set(0, 0.535, 0.028);
+    fig.add(face);
+  } else if (hero.id === 'hulk') {
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.092 * bulk, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+      mat(0x111111, 0.05, 0.8)
+    );
+    hair.position.y = 0.57;
+    fig.add(hair);
+  } else if (hero.id === 'panther') {
+    [-0.048, 0.048].forEach((ex) => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.055, 8), headMat);
+      ear.position.set(ex, 0.65, 0);
+      fig.add(ear);
+    });
+  } else if (hero.id === 'spidey') {
+    [-0.035, 0.035].forEach((ex) => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), mat(0xffffff, 0.1, 0.2));
+      eye.scale.set(1.2, 0.7, 0.5);
+      eye.position.set(ex, 0.57, 0.075);
+      fig.add(eye);
+    });
+  } else if (hero.id === 'strange') {
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 12), skinMat);
+    face.position.set(0, 0.55, 0.02);
+    fig.add(face);
+  } else if (hero.id === 'antman') {
+    const lenses = new THREE.Mesh(
+      new THREE.BoxGeometry(0.09, 0.03, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0xff2a2a })
+    );
+    lenses.position.set(0, 0.56, 0.08);
+    fig.add(lenses);
+  }
+
+  return fig;
 }
 
 const avengersRoster = [
-  { id: 'ironman', name: 'IRON MAN', bg: '#8f131b', border: '#ffd166', head: '#c91822' },
-  { id: 'cap', name: 'CAPTAIN', bg: '#123b9e', border: '#ffffff', head: '#1e56d9' },
-  { id: 'hulk', name: 'HULK', bg: '#1b4332', border: '#70e000', head: '#38b000' },
-  { id: 'spidey', name: 'SPIDER-MAN', bg: '#9d0208', border: '#00d4ff', head: '#e62429' },
-  { id: 'thor', name: 'THOR', bg: '#1d3557', border: '#00d4ff', head: '#94a3b8' },
-  { id: 'panther', name: 'PANTHER', bg: '#240046', border: '#c77dff', head: '#14141f' },
-  { id: 'strange', name: 'STRANGE', bg: '#3c096c', border: '#00f59b', head: '#ffcdb2' },
-  { id: 'marvel', name: 'MARVEL', bg: '#0b2545', border: '#ffd166', head: '#1e56d9' },
-  { id: 'antman', name: 'ANT-MAN', bg: '#4a0e17', border: '#e2e8f0', head: '#9e1b24' },
+  { id: 'thor', suit: 0x1e202b, accent: 0xcbd5e1, boots: 0x111115, headColor: 0xcbd5e1, metal: 0.45 },
+  { id: 'ironman', suit: 0xc91822, accent: 0xffd166, boots: 0xc91822, headColor: 0xc91822, metal: 0.8 },
+  { id: 'hulk', suit: 0x38b000, accent: 0x5a189a, boots: 0x38b000, headColor: 0x38b000, metal: 0.05 },
+  { id: 'cap', suit: 0x123b9e, accent: 0xc91822, boots: 0xc91822, headColor: 0x123b9e, metal: 0.2 },
+  { id: 'panther', suit: 0x14141d, accent: 0xd9e4f5, boots: 0x14141d, headColor: 0x14141d, metal: 0.6 },
+  { id: 'spidey', suit: 0xe62429, accent: 0x1e56d9, boots: 0xe62429, headColor: 0xe62429, metal: 0.15 },
+  { id: 'strange', suit: 0x1d3557, accent: 0xc91822, boots: 0x14141d, headColor: 0x1b1b26, metal: 0.2 },
+  { id: 'marvel', suit: 0xc91822, accent: 0x123b9e, boots: 0xc91822, headColor: 0xffd166, metal: 0.35 },
+  { id: 'antman', suit: 0x9e1b24, accent: 0x1e202b, boots: 0x1e202b, headColor: 0xcbd5e1, metal: 0.55 },
 ];
 
-const pegGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.18, 10);
-const cutoutGeo = new THREE.BoxGeometry(0.46, 0.54, 0.045);
 const wickGeo = new THREE.CylinderGeometry(0.009, 0.009, 0.075, 6);
 
 for (let i = 0; i < CANDLE_COUNT; i++) {
@@ -495,36 +563,24 @@ for (let i = 0; i < CANDLE_COUNT; i++) {
 
   const candleGroup = new THREE.Group();
   candleGroup.position.set(x, 2.93, z);
-  // Face outward from the cake center
   candleGroup.lookAt(Math.cos(angle) * 4, 2.93, Math.sin(angle) * 4);
 
-  const peg = new THREE.Mesh(pegGeo, silverMat);
-  peg.position.y = 0.09;
-  candleGroup.add(peg);
-
-  const tex = createAvengerCutoutTexture(hero);
-  const edgeMat = new THREE.MeshStandardMaterial({ color: hero.border, metalness: 0.5, roughness: 0.3 });
-  const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
-
-  // 6-face BoxGeometry materials: [right, left, top, bottom, front, back]
-  const cutoutMesh = new THREE.Mesh(cutoutGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]);
-  cutoutMesh.position.y = 0.43;
-  cutoutMesh.castShadow = true;
-  candleGroup.add(cutoutMesh);
+  const toyFigure = createToyFigureCandle(hero);
+  candleGroup.add(toyFigure);
 
   const wick = new THREE.Mesh(wickGeo, new THREE.MeshBasicMaterial({ color: 0x111111 }));
-  wick.position.y = 0.73;
+  wick.position.y = 0.68;
   candleGroup.add(wick);
 
   const flameGroup = createFlameGroup(1.0);
-  flameGroup.position.y = 0.84;
+  flameGroup.position.y = 0.79;
   candleGroup.add(flameGroup);
 
   cakeGroup.add(candleGroup);
   candles.push({
     lit: true,
     flameGroup,
-    worldTip: new THREE.Vector3(x, 3.78, z),
+    worldTip: new THREE.Vector3(x, 3.74, z),
     phase: (i + 1) * 0.7,
   });
 }
