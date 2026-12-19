@@ -162,6 +162,28 @@ body {
 }
 
 /* Header */
+.sound-toggle {
+  align-self: flex-end;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--arc-cyan);
+  background: rgba(12, 18, 40, 0.8);
+  border: 1px solid rgba(0, 212, 255, 0.45);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.sound-toggle:hover {
+  background: rgba(0, 212, 255, 0.16);
+}
+
+.sound-toggle:active {
+  transform: scale(0.95);
+}
+
 .top-header {
   text-align: center;
   margin-bottom: 4px;

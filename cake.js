@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const container = document.getElementById('cake-canvas-container');
 const btnEnableMic = document.getElementById('btn-enable-mic');
+const btnSoundToggle = document.getElementById('btn-sound-toggle');
 const blowGuide = document.getElementById('blow-guide');
 const micStatusText = document.getElementById('mic-status-text');
 const candlesRemainingEl = document.getElementById('candles-remaining');
@@ -608,8 +609,12 @@ function spawnSmoke(pos) {
   }
 }
 
-// Loud Mobile-Friendly Full "Happy Birthday to You" Arrangement
+// Loud Mobile-Friendly Audio Engine: Avengers Heroic Entry Loop + Happy Birthday Tune
 let musicCtx = null;
+let heroLoopTimer = null;
+let heroMasterGain = null;
+let isHeroMusicPlaying = false;
+let isMuted = false;
 
 function ensureMusicCtx() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -617,12 +622,153 @@ function ensureMusicCtx() {
     musicCtx = new AudioCtx();
   }
   if (musicCtx.state === 'suspended') {
-    musicCtx.resume();
+    musicCtx.resume().catch(() => {});
   }
   return musicCtx;
 }
 
+function scheduleHeroPhrase() {
+  if (!isHeroMusicPlaying || isMuted || !musicCtx || musicCtx.state !== 'running') return;
+
+  const ctx = musicCtx;
+  if (!heroMasterGain) {
+    heroMasterGain = ctx.createGain();
+    heroMasterGain.gain.setValueAtTime(0.55, ctx.currentTime);
+    heroMasterGain.connect(ctx.destination);
+  }
+
+  // Warm brass low-pass filter for cinematic Avengers-style fanfare
+  const brassFilter = ctx.createBiquadFilter();
+  brassFilter.type = 'lowpass';
+  brassFilter.frequency.setValueAtTime(1450, ctx.currentTime);
+  brassFilter.connect(heroMasterGain);
+
+  // Heroic E-minor cinematic fanfare motif: [leadHz, startBeat, durBeats, bassHz]
+  const beat = 0.34;
+  const motif = [
+    [164.81, 0.0, 1.5, 82.41],   // E3 heroic call
+    [164.81, 1.5, 0.5, 0],       // E3
+    [246.94, 2.0, 1.0, 82.41],   // B3 fifth leap
+    [220.00, 3.0, 0.5, 0],       // A3
+    [196.00, 3.5, 0.5, 0],       // G3
+    [185.00, 4.0, 1.5, 65.41],   // F#3 (over C2 bass)
+    [164.81, 5.5, 0.5, 0],       // E3
+    [246.94, 6.0, 1.0, 98.00],   // B3 (over G2 bass)
+    [293.66, 7.0, 1.0, 73.42],   // D4 heroic lift (over D2 bass)
+    [329.63, 8.0, 2.0, 82.41],   // E4 soaring peak
+    [293.66, 10.0, 0.75, 0],     // D4
+    [246.94, 10.75, 1.25, 61.74],// B3 resolve
+  ];
+
+  const t0 = ctx.currentTime + 0.05;
+  motif.forEach(([freq, startB, durB, bass]) => {
+    const start = t0 + startB * beat;
+    const dur = durB * beat;
+
+    // Dual detuned sawtooth/triangle brass stack
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const env = ctx.createGain();
+
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(freq, start);
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(freq * 1.004, start);
+
+    env.gain.setValueAtTime(0.001, start);
+    env.gain.linearRampToValueAtTime(0.32, start + 0.04);
+    env.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.96);
+
+    osc1.connect(env);
+    osc2.connect(env);
+    env.connect(brassFilter);
+
+    osc1.start(start);
+    osc2.start(start);
+    osc1.stop(start + dur + 0.02);
+    osc2.stop(start + dur + 0.02);
+
+    if (bass > 0) {
+      const bOsc = ctx.createOscillator();
+      const bEnv = ctx.createGain();
+      bOsc.type = 'triangle';
+      bOsc.frequency.setValueAtTime(bass, start);
+      bEnv.gain.setValueAtTime(0.001, start);
+      bEnv.gain.linearRampToValueAtTime(0.38, start + 0.03);
+      bEnv.gain.exponentialRampToValueAtTime(0.001, start + dur * 1.1);
+      bOsc.connect(bEnv);
+      bEnv.connect(heroMasterGain);
+      bOsc.start(start);
+      bOsc.stop(start + dur + 0.04);
+    }
+  });
+}
+
+function startAvengersThemeLoop() {
+  if (isHeroMusicPlaying || allOut) return;
+  const ctx = ensureMusicCtx();
+  isHeroMusicPlaying = true;
+
+  if (heroMasterGain) {
+    heroMasterGain.gain.cancelScheduledValues(ctx.currentTime);
+    heroMasterGain.gain.setValueAtTime(isMuted ? 0 : 0.55, ctx.currentTime);
+  }
+
+  scheduleHeroPhrase();
+  // 12 beats * 0.34s = 4.08s per loop
+  heroLoopTimer = setInterval(scheduleHeroPhrase, 4080);
+}
+
+function stopAvengersTheme() {
+  isHeroMusicPlaying = false;
+  if (heroLoopTimer) {
+    clearInterval(heroLoopTimer);
+    heroLoopTimer = null;
+  }
+  if (heroMasterGain && musicCtx) {
+    heroMasterGain.gain.cancelScheduledValues(musicCtx.currentTime);
+    heroMasterGain.gain.exponentialRampToValueAtTime(0.0001, musicCtx.currentTime + 0.18);
+  }
+}
+
+// Attempt autoplay on open + unlock on first interaction if browser blocks autoplay
+window.addEventListener('DOMContentLoaded', () => {
+  startAvengersThemeLoop();
+});
+
+const unlockAudioOnce = () => {
+  if (!allOut && !isMuted) {
+    ensureMusicCtx();
+    if (!isHeroMusicPlaying) {
+      startAvengersThemeLoop();
+    } else if (musicCtx && musicCtx.state === 'running') {
+      scheduleHeroPhrase();
+    }
+  }
+  window.removeEventListener('pointerdown', unlockAudioOnce);
+  window.removeEventListener('keydown', unlockAudioOnce);
+};
+window.addEventListener('pointerdown', unlockAudioOnce);
+window.addEventListener('keydown', unlockAudioOnce);
+
+if (btnSoundToggle) {
+  btnSoundToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    isMuted = !isMuted;
+    btnSoundToggle.textContent = isMuted ? '🔇 Music Off' : '🔊 Music On';
+    ensureMusicCtx();
+    if (heroMasterGain && musicCtx) {
+      heroMasterGain.gain.setValueAtTime(isMuted ? 0 : 0.55, musicCtx.currentTime);
+    }
+    if (!isMuted && !allOut) {
+      if (!isHeroMusicPlaying) startAvengersThemeLoop();
+      else scheduleHeroPhrase();
+    }
+  });
+}
+
 function playBirthdayChime() {
+  if (isMuted) return;
   try {
     const ctx = ensureMusicCtx();
 
@@ -728,6 +874,7 @@ function extinguishNextCandle() {
 }
 
 function onAllCandlesOut() {
+  stopAvengersTheme();
   if (big9FlameGroup) {
     big9FlameGroup.visible = false;
     spawnSmoke(big9WorldTip);
@@ -770,6 +917,9 @@ function relightCandles() {
   celebrationBanner.classList.add('hidden');
   if (micActive) {
     blowGuide.classList.remove('hidden');
+  }
+  if (!isMuted) {
+    startAvengersThemeLoop();
   }
 }
 
