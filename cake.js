@@ -609,126 +609,35 @@ function spawnSmoke(pos) {
   }
 }
 
-// Loud Mobile-Friendly Audio Engine: Avengers Heroic Entry Loop + Happy Birthday Tune
-let musicCtx = null;
-let heroLoopTimer = null;
-let heroMasterGain = null;
-let isHeroMusicPlaying = false;
+// Real MP3 Audio Engine: Avengers Entry Loop + Happy Birthday Song
+const heroAudio = new Audio('./assets/avengers.mp3');
+heroAudio.loop = true;
+heroAudio.preload = 'auto';
+heroAudio.volume = 0.85;
+
+const birthdayAudio = new Audio('./assets/happy-birthday.mp3');
+birthdayAudio.loop = false;
+birthdayAudio.preload = 'auto';
+birthdayAudio.volume = 1.0;
+
 let isMuted = false;
 
-function ensureMusicCtx() {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!musicCtx) {
-    musicCtx = new AudioCtx();
-  }
-  if (musicCtx.state === 'suspended') {
-    musicCtx.resume().catch(() => {});
-  }
-  return musicCtx;
-}
-
-function scheduleHeroPhrase() {
-  if (!isHeroMusicPlaying || isMuted || !musicCtx || musicCtx.state !== 'running') return;
-
-  const ctx = musicCtx;
-  if (!heroMasterGain) {
-    heroMasterGain = ctx.createGain();
-    heroMasterGain.gain.setValueAtTime(0.55, ctx.currentTime);
-    heroMasterGain.connect(ctx.destination);
-  }
-
-  // Warm brass low-pass filter for cinematic Avengers-style fanfare
-  const brassFilter = ctx.createBiquadFilter();
-  brassFilter.type = 'lowpass';
-  brassFilter.frequency.setValueAtTime(1450, ctx.currentTime);
-  brassFilter.connect(heroMasterGain);
-
-  // Heroic E-minor cinematic fanfare motif: [leadHz, startBeat, durBeats, bassHz]
-  const beat = 0.34;
-  const motif = [
-    [164.81, 0.0, 1.5, 82.41],   // E3 heroic call
-    [164.81, 1.5, 0.5, 0],       // E3
-    [246.94, 2.0, 1.0, 82.41],   // B3 fifth leap
-    [220.00, 3.0, 0.5, 0],       // A3
-    [196.00, 3.5, 0.5, 0],       // G3
-    [185.00, 4.0, 1.5, 65.41],   // F#3 (over C2 bass)
-    [164.81, 5.5, 0.5, 0],       // E3
-    [246.94, 6.0, 1.0, 98.00],   // B3 (over G2 bass)
-    [293.66, 7.0, 1.0, 73.42],   // D4 heroic lift (over D2 bass)
-    [329.63, 8.0, 2.0, 82.41],   // E4 soaring peak
-    [293.66, 10.0, 0.75, 0],     // D4
-    [246.94, 10.75, 1.25, 61.74],// B3 resolve
-  ];
-
-  const t0 = ctx.currentTime + 0.05;
-  motif.forEach(([freq, startB, durB, bass]) => {
-    const start = t0 + startB * beat;
-    const dur = durB * beat;
-
-    // Dual detuned sawtooth/triangle brass stack
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const env = ctx.createGain();
-
-    osc1.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(freq, start);
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(freq * 1.004, start);
-
-    env.gain.setValueAtTime(0.001, start);
-    env.gain.linearRampToValueAtTime(0.32, start + 0.04);
-    env.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.96);
-
-    osc1.connect(env);
-    osc2.connect(env);
-    env.connect(brassFilter);
-
-    osc1.start(start);
-    osc2.start(start);
-    osc1.stop(start + dur + 0.02);
-    osc2.stop(start + dur + 0.02);
-
-    if (bass > 0) {
-      const bOsc = ctx.createOscillator();
-      const bEnv = ctx.createGain();
-      bOsc.type = 'triangle';
-      bOsc.frequency.setValueAtTime(bass, start);
-      bEnv.gain.setValueAtTime(0.001, start);
-      bEnv.gain.linearRampToValueAtTime(0.38, start + 0.03);
-      bEnv.gain.exponentialRampToValueAtTime(0.001, start + dur * 1.1);
-      bOsc.connect(bEnv);
-      bEnv.connect(heroMasterGain);
-      bOsc.start(start);
-      bOsc.stop(start + dur + 0.04);
-    }
+function startAvengersThemeLoop() {
+  if (allOut || isMuted) return;
+  heroAudio.play().catch(() => {
+    // Autoplay blocked until first user tap/click
   });
 }
 
-function startAvengersThemeLoop() {
-  if (isHeroMusicPlaying || allOut) return;
-  const ctx = ensureMusicCtx();
-  isHeroMusicPlaying = true;
-
-  if (heroMasterGain) {
-    heroMasterGain.gain.cancelScheduledValues(ctx.currentTime);
-    heroMasterGain.gain.setValueAtTime(isMuted ? 0 : 0.55, ctx.currentTime);
-  }
-
-  scheduleHeroPhrase();
-  // 12 beats * 0.34s = 4.08s per loop
-  heroLoopTimer = setInterval(scheduleHeroPhrase, 4080);
+function stopAvengersTheme() {
+  heroAudio.pause();
+  heroAudio.currentTime = 0;
 }
 
-function stopAvengersTheme() {
-  isHeroMusicPlaying = false;
-  if (heroLoopTimer) {
-    clearInterval(heroLoopTimer);
-    heroLoopTimer = null;
-  }
-  if (heroMasterGain && musicCtx) {
-    heroMasterGain.gain.cancelScheduledValues(musicCtx.currentTime);
-    heroMasterGain.gain.exponentialRampToValueAtTime(0.0001, musicCtx.currentTime + 0.18);
-  }
+function playBirthdayChime() {
+  if (isMuted) return;
+  birthdayAudio.currentTime = 0;
+  birthdayAudio.play().catch(() => {});
 }
 
 // Attempt autoplay on open + unlock on first interaction if browser blocks autoplay
@@ -737,13 +646,8 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 const unlockAudioOnce = () => {
-  if (!allOut && !isMuted) {
-    ensureMusicCtx();
-    if (!isHeroMusicPlaying) {
-      startAvengersThemeLoop();
-    } else if (musicCtx && musicCtx.state === 'running') {
-      scheduleHeroPhrase();
-    }
+  if (!allOut && !isMuted && heroAudio.paused) {
+    startAvengersThemeLoop();
   }
   window.removeEventListener('pointerdown', unlockAudioOnce);
   window.removeEventListener('keydown', unlockAudioOnce);
@@ -755,95 +659,13 @@ if (btnSoundToggle) {
   btnSoundToggle.addEventListener('click', (e) => {
     e.stopPropagation();
     isMuted = !isMuted;
+    heroAudio.muted = isMuted;
+    birthdayAudio.muted = isMuted;
     btnSoundToggle.textContent = isMuted ? '🔇 મ્યુઝિક બંધ' : '🔊 મ્યુઝિક ચાલુ';
-    ensureMusicCtx();
-    if (heroMasterGain && musicCtx) {
-      heroMasterGain.gain.setValueAtTime(isMuted ? 0 : 0.55, musicCtx.currentTime);
-    }
-    if (!isMuted && !allOut) {
-      if (!isHeroMusicPlaying) startAvengersThemeLoop();
-      else scheduleHeroPhrase();
+    if (!isMuted && !allOut && heroAudio.paused) {
+      startAvengersThemeLoop();
     }
   });
-}
-
-function playBirthdayChime() {
-  if (isMuted) return;
-  try {
-    const ctx = ensureMusicCtx();
-
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-14, ctx.currentTime);
-    compressor.knee.setValueAtTime(12, ctx.currentTime);
-    compressor.ratio.setValueAtTime(6, ctx.currentTime);
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.95, ctx.currentTime);
-    compressor.connect(masterGain);
-    masterGain.connect(ctx.destination);
-
-    const score = [
-      // Phrase 1: Happy Birthday to you
-      [523.25, 0.24, 261.63], [523.25, 0.18, 0], [587.33, 0.42, 261.63],
-      [523.25, 0.42, 261.63], [698.46, 0.42, 349.23], [659.25, 0.78, 261.63],
-      // Phrase 2: Happy Birthday to you
-      [523.25, 0.24, 392.00], [523.25, 0.18, 0], [587.33, 0.42, 392.00],
-      [523.25, 0.42, 392.00], [783.99, 0.42, 392.00], [698.46, 0.78, 349.23],
-      // Phrase 3: Happy Birthday dear Dhairya
-      [523.25, 0.24, 261.63], [523.25, 0.18, 0], [1046.50, 0.44, 261.63],
-      [880.00, 0.42, 349.23], [698.46, 0.40, 349.23], [659.25, 0.40, 261.63], [587.33, 0.65, 392.00],
-      // Phrase 4: Happy Birthday to you!
-      [932.33, 0.24, 349.23], [932.33, 0.18, 0], [880.00, 0.44, 349.23],
-      [698.46, 0.42, 261.63], [783.99, 0.44, 392.00], [698.46, 0.95, 261.63],
-    ];
-
-    let time = ctx.currentTime + 0.06;
-    score.forEach(([freq, dur, bass]) => {
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const noteGain = ctx.createGain();
-
-      osc1.type = 'triangle';
-      osc1.frequency.setValueAtTime(freq, time);
-
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(freq * 2, time);
-
-      const overtoneGain = ctx.createGain();
-      overtoneGain.gain.setValueAtTime(0.32, time);
-
-      noteGain.gain.setValueAtTime(0.001, time);
-      noteGain.gain.linearRampToValueAtTime(0.55, time + 0.02);
-      noteGain.gain.exponentialRampToValueAtTime(0.001, time + dur);
-
-      osc1.connect(noteGain);
-      osc2.connect(overtoneGain);
-      overtoneGain.connect(noteGain);
-      noteGain.connect(compressor);
-
-      osc1.start(time);
-      osc2.start(time);
-      osc1.stop(time + dur + 0.03);
-      osc2.stop(time + dur + 0.03);
-
-      if (bass > 0) {
-        const bassOsc = ctx.createOscillator();
-        const bassGain = ctx.createGain();
-        bassOsc.type = 'triangle';
-        bassOsc.frequency.setValueAtTime(bass, time);
-        bassGain.gain.setValueAtTime(0.001, time);
-        bassGain.gain.linearRampToValueAtTime(0.24, time + 0.025);
-        bassGain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.95);
-        bassOsc.connect(bassGain);
-        bassGain.connect(compressor);
-        bassOsc.start(time);
-        bassOsc.stop(time + dur + 0.03);
-      }
-
-      time += dur + 0.04;
-    });
-  } catch {
-    // Ignore if audio playback is blocked
-  }
 }
 
 // Blow & Candle Extinguishing Logic
@@ -897,6 +719,8 @@ function onAllCandlesOut() {
 }
 
 function relightCandles() {
+  birthdayAudio.pause();
+  birthdayAudio.currentTime = 0;
   allOut = false;
   blowStrength = 0;
   blowMeterFill.style.width = '0%';
@@ -938,7 +762,6 @@ let baselineRms = 0;
 
 async function enableMicrophone() {
   if (micActive) return;
-  ensureMusicCtx();
   try {
     micStatusText.textContent = '🎙️ માઈકની પરવાનગી આપો...';
     const stream = await navigator.mediaDevices.getUserMedia({
